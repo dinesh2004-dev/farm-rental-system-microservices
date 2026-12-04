@@ -36,10 +36,18 @@ spring:
               uri: lb://payment-service
               predicates:
                     - Path=/api/payments/**
+            - id: payment-service-route
+              uri: lb://payment-service
+              predicates:
+                  - Path=/webhook/razorpay/
 
 
 # This is the configuration for the Eureka client
 eureka:
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+    hostname: localhost
   client:
     # 'serviceUrl' (camelCase) is the canonical property name, though 'service-url' often works too
     serviceUrl:

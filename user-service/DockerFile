@@ -1,0 +1,20 @@
+FROM maven:3.9.11-eclipse-temurin-17 AS build
+
+WORKDIR /workspace
+
+COPY common common
+COPY user-service user-service
+
+RUN mvn -f common/pom.xml install -DskipTests && \
+    mvn -f user-service/pom.xml clean package -DskipTests
+
+
+FROM eclipse-temurin:17-jre-jammy
+
+WORKDIR /app
+
+COPY --from=build /workspace/user-service/target/user-service-0.0.1-SNAPSHOT.jar app.jar
+
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]

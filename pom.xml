@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>farm-rental-system-microservices</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>farm-rental-system-microservices</name>
+    <description>Root aggregator for Farm Rental System Microservices</description>
+
+    <modules>
+        <module>common</module>
+        <module>eureka-server</module>
+        <module>user-service</module>
+        <module>equipment-service</module>
+        <module>booking-service</module>
+        <module>payment-service</module>
+        <module>maps-service</module>
+        <module>api-gateway</module>
+    </modules>
+</project>
+

@@ -16,7 +16,7 @@ public class BookingsController {
     private BookingService bookingService;
 
     @PostMapping("/create")
-    public ResponseEntity<Integer> createBooking(@RequestBody BookingsDTO bookingsDTO){
+    public ResponseEntity<Integer> createBooking(@RequestBody BookingsDTO bookingsDTO) {
 
         int id = bookingService.createBooking(bookingsDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body((id));

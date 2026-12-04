@@ -1,0 +1,4 @@
+CREATE DATABASE user_db;
+CREATE DATABASE equipment_db;
+CREATE DATABASE payments_db;
+CREATE DATABASE booking_db;
