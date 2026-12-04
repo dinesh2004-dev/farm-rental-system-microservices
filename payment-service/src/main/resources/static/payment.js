@@ -1,3 +1,5 @@
+const GATEWAY_BASE_URL = `${window.location.protocol}//${window.location.hostname}:8088`;
+
 async function payNow() {
   const bookingId = Number(document.getElementById("bookingId").value);
   if (!Number.isInteger(bookingId) || bookingId <= 0) {
@@ -11,7 +13,7 @@ async function payNow() {
     return;
   }
 
-  const response = await fetch("http://localhost:8088/api/payments/create-order",
+  const response = await fetch(`${GATEWAY_BASE_URL}/api/payments/create-order`,
     {
       method: "POST",
       headers: {
@@ -56,7 +58,7 @@ function openRazorPay(orderData) {
 
 async function verifyPayment(response) {
   const token = localStorage.getItem("jwt_token");
-  const res = await fetch("http://localhost:8088/api/payments/verify", {
+  const res = await fetch(`${GATEWAY_BASE_URL}/api/payments/verify`, {
     method: "POST",
     headers: {
       "Authorization": "Bearer " + token,
