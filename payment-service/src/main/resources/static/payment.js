@@ -1,20 +1,34 @@
 async function payNow() {
+  const bookingId = Number(document.getElementById("bookingId").value);
+  if (!Number.isInteger(bookingId) || bookingId <= 0) {
+    alert("Please enter a valid Booking ID.");
+    return;
+  }
 
   const token = localStorage.getItem("jwt_token");
-
+  if (!token) {
+    alert("JWT token missing: set localStorage.setItem('jwt_token', '<token>') first.");
+    return;
+  }
 
   const response = await fetch("http://localhost:8088/api/payments/create-order",
     {
-      method: "post",
+      method: "POST",
       headers: {
         "Authorization": "Bearer " + token,
         "Content-Type": "application/json"
-      }
-      ,
+      },
       body: JSON.stringify({
-        bookingId: 71
+        bookingId: bookingId
       })
     });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    alert("Failed to create payment order (" + response.status + "): " + errorText);
+    return;
+  }
+
   const orderData = await response.json();
 
   openRazorPay(orderData);
