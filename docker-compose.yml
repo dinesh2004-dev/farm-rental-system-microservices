@@ -1,0 +1,183 @@
+# Reusable shared config (YAML anchors) so we don't repeat settings across services
+x-eureka-env: &eureka-env
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+  EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+
+x-db-env: &db-env
+  SPRING_JPA_HIBERNATE_DDL_AUTO: update
+
+x-kafka-env: &kafka-env
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+
+x-kafka-db-depends: &kafka-db-depends
+  postgres:
+    condition: service_healthy
+  kafka:
+    condition: service_healthy
+  eureka-server:
+    condition: service_healthy
+
+x-db-depends: &db-depends
+  postgres:
+    condition: service_healthy
+  eureka-server:
+    condition: service_healthy
+
+services:
+  # Step 2: postgres, kafka
+    postgres:
+      image: postgres:16
+      container_name: postgresdb
+      ports:
+        - "5433:5432"
+      environment:
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: d1d2d@78
+      volumes:
+        - pgdata:/var/lib/postgresql/data
+        - ./init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql
+      networks:
+        - farm-net
+      healthcheck:
+        test: ["CMD-SHELL", "pg_isready -U postgres"]
+        interval: 10s
+        timeout: 5s
+        retries: 5
+    
+    kafka:
+      image: apache/kafka:4.1.1
+      container_name: farm-kafka
+      ports:
+      - "9094:9094"
+      environment:
+        KAFKA_NODE_ID: 1
+        KAFKA_PROCESS_ROLES: broker,controller
+        KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+        KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:9094
+        KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+        KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+        KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+        KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+        KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+        KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      networks:
+        - farm-net
+      healthcheck:
+        test: ["CMD-SHELL","/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+        interval: 10s
+        timeout: 5s
+        retries: 5
+        start_period: 20s      
+
+  # Step 3: eureka-server
+
+    eureka-server:
+      build:
+       context: .
+       dockerfile: eureka-server/DockerFile
+      container_name: eureka-server
+      ports:
+        - "8761:8761"
+      networks:
+        - farm-net
+      healthcheck:
+        test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8761'"]
+        interval: 10s
+        timeout: 5s
+        retries: 5
+        start_period: 20s
+
+  # Step 4: user-service, equipment-service, payment-service, booking-service, maps-service
+    booking-service:
+      build:
+        context: .
+        dockerfile: booking-service/DockerFile
+      container_name: booking-service
+      depends_on: *kafka-db-depends
+      environment:
+        <<: [*eureka-env, *db-env, *kafka-env]
+        EUREKA_INSTANCE_HOSTNAME: booking-service
+        SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/booking_db
+      networks:
+        - farm-net
+
+    user-service:
+      build:
+        context: .
+        dockerfile: user-service/DockerFile
+      container_name: user-service
+      depends_on: *db-depends
+      environment:
+        <<: [*eureka-env, *db-env]
+        EUREKA_INSTANCE_HOSTNAME: user-service
+        SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/user_db
+      networks:
+        - farm-net
+
+    equipment-service:
+      build:
+        context: .
+        dockerfile: equipment-service/DockerFile
+      container_name: equipment-service
+      depends_on: *kafka-db-depends
+      environment:
+        <<: [*eureka-env, *db-env, *kafka-env]
+        EUREKA_INSTANCE_HOSTNAME: equipment-service
+        SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/equipment_db
+      networks:
+        - farm-net
+
+    payment-service:
+      build:
+        context: .
+        dockerfile: payment-service/DockerFile
+      container_name: payment-service
+      ports:
+        - "8082:8082"
+      depends_on: *kafka-db-depends
+      environment:
+        <<: [*eureka-env, *db-env, *kafka-env]
+        EUREKA_INSTANCE_HOSTNAME: payment-service
+        SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/payments_db
+      networks:
+        - farm-net
+
+    maps-service:
+      build:
+        context: .
+        dockerfile: maps-service/DockerFile
+      container_name: maps-service
+      depends_on:
+        eureka-server:
+          condition: service_healthy
+      environment:
+        <<: *eureka-env
+        EUREKA_INSTANCE_HOSTNAME: maps-service
+      networks:
+        - farm-net
+
+  # Step 5: api-gateway
+    api-gateway:
+      build:
+        context: .
+        dockerfile: api-gateway/DockerFile
+      container_name: api-gateway
+      ports:
+        - "8088:8088"
+      depends_on:
+        eureka-server:
+          condition: service_healthy
+      environment:
+        <<: *eureka-env
+        EUREKA_INSTANCE_HOSTNAME: api-gateway
+        USER_SERVICE_URL: http://user-service:8080
+        EQUIPMENT_SERVICE_URL: http://equipment-service:8081
+      networks:
+        - farm-net
+
+networks:
+  farm-net:
+    driver: bridge
+
+volumes:
+  pgdata:

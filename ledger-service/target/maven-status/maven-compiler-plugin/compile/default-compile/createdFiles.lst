@@ -1,0 +1,9 @@
+com\farmrental\ledger_service\entity\LedgerEntry.class
+com\farmrental\ledger_service\LedgerServiceApplication.class
+com\farmrental\ledger_service\entity\Transactions.class
+com\farmrental\ledger_service\enums\TransactionStatus.class
+com\farmrental\ledger_service\enums\AccountCode.class
+com\farmrental\ledger_service\entity\Accounts.class
+com\farmrental\ledger_service\enums\EntryType.class
+com\farmrental\ledger_service\enums\ReferenceType.class
+com\farmrental\ledger_service\enums\AccountType.class
