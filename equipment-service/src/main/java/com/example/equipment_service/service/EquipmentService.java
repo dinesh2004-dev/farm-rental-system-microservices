@@ -15,5 +15,7 @@ public interface EquipmentService {
 
     boolean reserveEquipment(int equipmentId);
 
+    List<EquipmentDTO> getAllEquipments();
+
     EquipmentDTO getEquipmentDTOById(int id);
 }

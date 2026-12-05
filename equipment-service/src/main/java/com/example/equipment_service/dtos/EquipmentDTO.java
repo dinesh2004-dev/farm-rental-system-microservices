@@ -8,6 +8,7 @@ import lombok.Data;
 public class EquipmentDTO {
 
 
+    private int id;
     private String equipmentName;
     private double pricePerDay;
     private String description;

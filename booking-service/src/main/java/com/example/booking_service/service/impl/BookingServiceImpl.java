@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -75,6 +76,18 @@ public class BookingServiceImpl implements BookingService {
 
         return booking.getId();
 
+    }
+
+    @Override
+    public List<Booking> getMyBookings() {
+        int renter = AuthUtil.getUserId() == null ? 0 : Integer.parseInt(Objects.requireNonNull(AuthUtil.getUserId()));
+        return bookingsRepository.findByRenterOrderByIdDesc(renter);
+    }
+
+    @Override
+    public Booking getBookingById(int id) throws BookingNotFoundException {
+        return bookingsRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException("Booking not found with id: " + id));
     }
 
     @Override

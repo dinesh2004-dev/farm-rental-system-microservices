@@ -9,9 +9,12 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Repository
 public interface BookingsRepository extends JpaRepository<Booking,Integer> {
+
+    List<Booking> findByRenterOrderByIdDesc(int renter);
 
 
     @Query("""
