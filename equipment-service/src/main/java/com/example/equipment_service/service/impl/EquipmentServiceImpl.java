@@ -70,6 +70,13 @@ public class EquipmentServiceImpl implements EquipmentService {
     }
 
     @Override
+    public List<EquipmentDTO> getAllEquipments() {
+        return equipmentRepository.findAll().stream()
+                .map(mapper::equipmentToEquipmentDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public List<EquipmentDTO> getEquipmentsByUserId(int userId) {
         List<Equipment> equipments = equipmentRepository.findByOwnerId(userId);
         return equipments.stream()

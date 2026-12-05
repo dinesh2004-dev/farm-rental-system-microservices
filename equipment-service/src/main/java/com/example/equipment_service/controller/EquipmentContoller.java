@@ -24,6 +24,11 @@ public class EquipmentContoller {
         return ResponseEntity.status(HttpStatus.CREATED).body("Equipment saved successfully with id: "+id);
     }
 
+    @GetMapping
+    public ResponseEntity<List<EquipmentDTO>> getAllEquipments() {
+        return ResponseEntity.status(HttpStatus.OK).body(equipmentService.getAllEquipments());
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<EquipmentDTO> getEquipmentById(@PathVariable int id){
 
