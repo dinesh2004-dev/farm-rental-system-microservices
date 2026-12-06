@@ -175,6 +175,18 @@ services:
       networks:
         - farm-net
 
+    frontend:
+      build:
+        context: .
+        dockerfile: frontend/DockerFile
+      container_name: frontend
+      ports:
+        - "3000:80"
+      depends_on:
+        - api-gateway
+      networks:
+        - farm-net
+
 networks:
   farm-net:
     driver: bridge
