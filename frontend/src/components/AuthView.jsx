@@ -53,6 +53,12 @@ export default function AuthView({ onLoginSuccess, notify }) {
 
   async function handleRegister(e) {
     e.preventDefault();
+    const cleanPhone = regForm.phoneNumber.replace(/\D/g, "");
+    if (cleanPhone.length !== 10) {
+      notify("Please enter a 10-digit mobile number (without +91).", "error");
+      return;
+    }
+
     setLoading(true);
     try {
       const payload = {
@@ -60,7 +66,7 @@ export default function AuthView({ onLoginSuccess, notify }) {
         email: regForm.email.trim(),
         password: regForm.password,
         role: regForm.role,
-        phoneNumber: regForm.phoneNumber.trim(),
+        phoneNumber: cleanPhone,
         address: regForm.address.trim(),
         latitude: Number(regForm.latitude),
         longitude: Number(regForm.longitude)
@@ -250,12 +256,15 @@ export default function AuthView({ onLoginSuccess, notify }) {
                   />
                 </label>
                 <label className="field">
-                  <span>Phone Number</span>
+                  <span>Phone Number (10 digits)</span>
                   <input
                     type="tel"
+                    maxLength={10}
+                    pattern="[0-9]{10}"
+                    title="Enter a 10-digit mobile number without +91"
                     value={regForm.phoneNumber}
                     onChange={(e) => updateRegField("phoneNumber", e.target.value)}
-                    placeholder="+91 9876543210"
+                    placeholder="9876543210"
                     required
                   />
                 </label>
